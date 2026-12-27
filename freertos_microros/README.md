@@ -89,7 +89,30 @@ Micro-XRCE-DDS-Client (3.0.2) と Micro-CDR (2.0.2) を無改造で使います�
 | /swc1_cmd | ROS 2 → ボード | 受け取った値を /swc1_reply に返す |
 | /swc1_reply | ボード → ROS 2 | |
 
-### PC 側の使い方 (Docker)
+### PC 側の使い方 (コマンド 1 つ)
+
+Windows のコマンドプロンプトで、このディレクトリから実行します (WSL の中では `python3 tools/demo.py`)。
+Docker、Agent、中継を自動で起動し、Ctrl-C で終わると Agent も止めます。必要なのは Windows の Python と WSL の Docker だけです。
+
+    python tools\demo.py                   # 温度グラフをブラウザに表示 (APP=bme)
+    python tools\demo.py test              # /swc1_count、/swc1_cmd、/swc1_reply の試験 (APP=uros / xrce)
+    python tools\demo.py agent             # Agent だけ
+
+動かしたまま、別の窓で ROS 2 のコマンドを使えます。
+
+    python tools\demo.py ros2 topic list
+    python tools\demo.py ros2 topic echo /swc1/temperature
+    python tools\demo.py shell             # ROS 2 の使えるシェル
+
+- `board connected to the agent` と出れば接続成功です。20 秒たっても接続がなければ `no board yet` と出ます。
+- UART に `ip ...` の後 `link up` が出ないときは、LAN ケーブルがつながっていません。挿せば自動でつながります。
+- 初回だけイメージの取得 (約 500 MB) に時間がかかります。Windows では UDP 8888 の受信を許可してください。
+- 窓を閉じて終わらせると Agent が残ります。`demo.py stop` で止めます。
+- 変えられる値: `--port` (Agent)、`--web` (グラフ)、`--domain`、`--distro` (Docker のある WSL)、`--no-browser`。モードの前に書きます。
+
+### PC 側を手動で動かす場合 (Docker)
+
+`demo.py` が行うことを 1 つずつ実行する手順です。
 
 Agent と ROS 2 (Jazzy) は Docker の公式イメージで動かします。WSL の Ubuntu 20.04 には Jazzy のパッケージがないためです。
 この節の手順は `APP=xrce` と `APP=uros` (micro-ROS) で共通です。
@@ -166,7 +189,7 @@ RTL シミュレーションでの、10 ms 周期で送らせたときの実際�
     make APP=uros sim AGENT_PORT=8888      # RTL を、この PC で動く本物の Agent につないで試験
 
 ノード `/swc1`、タイマ、パブリッシャ 2 個、サブスクライバ、executor を rclc で書いた例です (`uros/uros_main.c`)。
-トピックは XRCE 版と同じなので、PC 側の手順と `ros_test.py` も「PC 側の使い方 (Docker)」のとおりです。
+トピックは XRCE 版と同じなので、PC 側は「PC 側の使い方」のとおりです (`python tools\demo.py test`)。
 `ros2 node list` に `/swc1` が出るのが XRCE 版との違いです。
 
 - rcl / rclc の関数は `uros` タスクの中だけで呼んでください。他のタスクとはキューで受け渡します。
@@ -222,7 +245,7 @@ flash の 0 番地から約 160 KB を消去して書くので、今入ってい
 | 0x03000000 | スクラッチ RAM 12 KB | 速くしたいコードと変数、`uros` タスクのスタック (PSRAM 版と同じ) |
 
 `.data` とスクラッチ用コードは起動時に `start.S` がコピーします。他のアプリも `MEM=flash` でビルドできます (ビルドのみ確認)。
-flash 版は RTL シミュレーションで確認済み、実機は未確認です。
+flash 版は RTL シミュレーションと実機で確認済みです。
 
 `/swc1/temperature` (sensor_msgs/msg/Temperature、℃) を 1 秒ごとに送ります。I2C と BME280 のドライバは
 `drivers/sensor` にあります (udp_sensor_demo のものを無改造で使用)。
@@ -236,7 +259,8 @@ flash 版は RTL シミュレーションで確認済み、実機は未確認で
 アドレスは 0x76 です。FPGA 側のプルアップはないので、センサ基板のプルアップが必要です。
 `..._v2_eth.xdc` のビットでは GPIO の出るピンが違います。
 
-グラフの表示 (Agent と中継は「PC 側の使い方 (Docker)」のとおり起動しておく。ホストへの ROS 2 のインストールは不要):
+グラフの表示は `python tools\demo.py` だけです (「PC 側の使い方」を参照。ホストへの ROS 2 のインストールは不要)。
+手動の場合は、Agent と中継を起動してから:
 
     docker cp tools/temp_graph.py swc1_agent:/tmp/
     docker cp tools/temp_graph.html swc1_agent:/tmp/
@@ -250,7 +274,8 @@ Windows のブラウザで http://localhost:8000/ を開きます。Ctrl-C で�
 - `DEFS=` で変えられる値: `-DPERIOD_MS=`、`-DI2C_DELAY_US=` (SCL 半周期、既定 1000)、`-DROS_DOMAIN=`。
 - メッセージの `stamp` は Agent の PC の時計に合わせた値です。WSL の時計が飛ぶとずれるので、グラフは使っていません。
 
-実機確認 (Arty A7、2026-12-27、PSRAM 版): 動作を確認。長時間動作は未確認。
+実機確認 (Arty A7): PSRAM 版 (2026-12-27) は動作を確認。flash 版 (2026-12-28、`demo.py` 使用) は 63 件を 1.0 秒間隔で欠けなく受信。
+どちらも長時間動作は未確認。
 
 ### ホストに ROS 2 を直接入れる場合 (任意)
 
@@ -290,7 +315,7 @@ Windows のブラウザで http://localhost:8000/ を開きます。Ctrl-C で�
 | uros/ | micro-ROS の例、移植層、ライブラリの作成 (Docker) |
 | bme/ | 温度計デモ (BME280) |
 | port/arith.c, muldi3.S | 速い乗除算 (libgcc の置き換え) |
-| tools/ | 依存ソースの取得 (fetch_deps.sh)、PC 側の試験 (udp_test.py、ros_test.py)、温度のグラフ (temp_graph.py / .html)、WSL 用の中継 (udp_relay.py) |
+| tools/ | 依存ソースの取得 (fetch_deps.sh)、PC 側の一括起動 (demo.py)、試験 (udp_test.py、ros_test.py)、温度のグラフ (temp_graph.py / .html)、WSL 用の中継 (udp_relay.py) |
 | sim/ | RTL テストベンチ |
 
 外部割り込みは `lSwc1ExternalInterruptHandler(status)` を定義して受けます。割り込み要因はクリア済みで
