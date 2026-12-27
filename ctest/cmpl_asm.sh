@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: ./cmpl_asm.sh [name] [sim]    (name default : det_test_asm)
-#   linker script : asm_reloc.ld for relocatable versions (*_asm2),
+#   linker script : asm_reloc.ld for relocatable versions (*_asm2, *_asm3),
 #                   <name>.ld if it exists, otherwise det_asm.ld
 NAME=det_test_asm
 SIM=
@@ -12,7 +12,7 @@ for arg in "$@"; do
     fi
 done
 case ${NAME} in
-    *_asm2) LD=asm_reloc.ld ;;
+    *_asm2|*_asm3) LD=asm_reloc.ld ;;
     *)      LD=det_asm.ld ;;
 esac
 if [ -f ${NAME}.ld ]; then

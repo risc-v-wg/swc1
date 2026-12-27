@@ -90,6 +90,55 @@ swc1 は応答を返す直前に受信フラグを捨てるので、応答より
 
 起動時に `BENCH(clk/64) ...` として、I/O 読み書き・スクラッチ RAM 読み出し・空ループ 64 回のクロック数 (16 進) を表示する。
 
+## FreeRTOS + テストプログラムの結合イメージ
+
+`freertos_swc1_bme_flash_tests.hex` は、FreeRTOS のイメージの後ろにテストプログラムを 0x1000 (4KB) 境界で並べたもの。
+隙間は `ffffffff` で埋めてある。
+
+| 開始番地 | 終了番地 | 内容 | サイズ |
+|---|---|---|---|
+| `0x00000` | `0x278F7` | `freertos_swc1_bme_flash.hex` | 162,040 B |
+| `0x28000` | `0x28BFB` | `../ctest/det_test_asm3.hex` | 3,068 B |
+| `0x29000` | `0x2A24F` | `../ctest/fourie_test_asm3.hex` | 4,688 B |
+| `0x2B000` | `0x2B36B` | `../ctest/pi_test_asm3.hex` | 876 B |
+| `0x2C000` | `0x2CBC7` | `../ctest/det_test_asm2.hex` | 3,016 B |
+| `0x2D000` | `0x2E21F` | `../ctest/fourie_test_asm2.hex` | 4,640 B |
+| `0x2F000` | `0x2F337` | `../ctest/pi_test_asm2.hex` | 824 B |
+
+- `*_asm3` : 自己ローダ入り。自分自身をスクラッチ RAM (0x0300_0000) にコピーし、そこから実行する。
+- `*_asm2` : ローダなし。フラッシュ上で直接実行する (作業領域とスタックはスクラッチ RAM)。
+
+書き込みと起動:
+
+```sh
+python3 flashwr_send.py COM3 freertos_swc1_bme_flash_tests.hex --load flashwr.hex
+```
+
+モニタから次のコマンドで起動する。
+
+| | det | fourie | pi |
+|---|---|---|---|
+| asm3 (スクラッチ RAM で実行) | `g00028000` | `g00029000` | `g0002b000` |
+| asm2 (フラッシュで実行) | `g0002c000` | `g0002d000` | `g0002f000` |
+
+作り直すとき (`flashwr/` で実行。元の hex のサイズが変わると番地も変わるので、表示される番地を確認する):
+
+```sh
+python3 - <<'EOF'
+img = []
+for f in ["freertos_swc1_bme_flash.hex",
+          "../ctest/det_test_asm3.hex", "../ctest/fourie_test_asm3.hex", "../ctest/pi_test_asm3.hex",
+          "../ctest/det_test_asm2.hex", "../ctest/fourie_test_asm2.hex", "../ctest/pi_test_asm2.hex"]:
+    img += ["ffffffff"] * (-len(img) % 1024)      # 4KB 境界 (1024 ワード)
+    print(f"{len(img) * 4:08x} {f}")
+    img += open(f).read().split()
+open("freertos_swc1_bme_flash_tests.hex", "w").write("".join(f" {w}\n" for w in img))
+EOF
+```
+
+- どちらもスクラッチ RAM を上書きし (asm3 は先頭から)、終了後は LED 点滅のループに入って戻らない。FreeRTOS に戻すにはリセットする。
+- asm2 / asm3 とも各配置番地での動作をシミュレータ (riscv32-unknown-elf-run) で確認済み。実機では未確認 (2026-12-28 時点)。
+
 ## 注意
 
 - 0 番地付近を消去するので、CS0 フラッシュにあるブートプログラムは消える。

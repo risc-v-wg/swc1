@@ -1,6 +1,7 @@
 /*
  * linker script for relocatable asm tests
  *   (det_test_asm2.s / fourie_test_asm2.s / pi_test_asm2.s)
+ *   (det_test_asm3.s / fourie_test_asm3.s / pi_test_asm3.s : with self loader)
  *
  *   TEXT  link address 0x0000_0000 : program body + constant data
  *         position independent (PC relative only) : may be loaded anywhere
@@ -19,7 +20,8 @@ MEMORY
     SCRATCH (rw) : ORIGIN = 0x03000000, LENGTH = 12K
 }
 
-_stack_len = 0x400;
+/* default 1KB, a program may define its own _stack_len */
+_stack_len = DEFINED(_stack_len) ? _stack_len : 0x400;
 
 SECTIONS
 {
