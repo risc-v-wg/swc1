@@ -1,0 +1,23 @@
+/* Micro XRCE-DDS Client settings for swc1 (what its CMake would generate from config.h.in) */
+#ifndef _UXR_CLIENT_CONFIG_H_
+#define _UXR_CLIENT_CONFIG_H_
+#define UXR_CLIENT_VERSION_MAJOR 3
+#define UXR_CLIENT_VERSION_MINOR 0
+#define UXR_CLIENT_VERSION_MICRO 2
+#define UXR_CLIENT_VERSION_STR   "3.0.2"
+
+#define UCLIENT_PROFILE_CUSTOM_TRANSPORT            /* xrce/net.c */
+
+#define UXR_CONFIG_MAX_OUTPUT_BEST_EFFORT_STREAMS     1
+#define UXR_CONFIG_MAX_OUTPUT_RELIABLE_STREAMS        1
+#define UXR_CONFIG_MAX_INPUT_BEST_EFFORT_STREAMS      1
+#define UXR_CONFIG_MAX_INPUT_RELIABLE_STREAMS         1
+#define UXR_CONFIG_MAX_SESSION_CONNECTION_ATTEMPTS    10
+#define UXR_CONFIG_MIN_SESSION_CONNECTION_INTERVAL    1000
+#define UXR_CONFIG_MIN_HEARTBEAT_TIME_INTERVAL        200
+#ifndef XRCE_MTU
+#define XRCE_MTU                                      512
+#endif
+#define UXR_CONFIG_CUSTOM_TRANSPORT_MTU               XRCE_MTU
+#define UCLIENT_TWEAK_XRCE_WRITE_LIMIT
+#endif

@@ -1,0 +1,16 @@
+# swc1: RV32I without M/A/C, newlib. Used inside the build container by build_lib.sh.
+# _POSIX_*: newlib then declares clock_gettime(), which the firmware provides (uros/uros_port.c).
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_CROSSCOMPILING 1)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+set(CROSS /opt/riscv32i/bin/riscv32-unknown-elf-)
+set(CMAKE_C_COMPILER ${CROSS}gcc)
+set(CMAKE_CXX_COMPILER ${CROSS}g++)
+set(CMAKE_AR ${CROSS}ar CACHE FILEPATH "" FORCE)
+set(CMAKE_RANLIB ${CROSS}ranlib CACHE FILEPATH "" FORCE)
+set(F "-march=rv32i_zicsr -mabi=ilp32 -mstrict-align -mcmodel=medany -Os -ffunction-sections -fdata-sections -fno-tree-loop-distribute-patterns -D_POSIX_TIMERS=1 -D_POSIX_MONOTONIC_CLOCK=200112L")
+set(CMAKE_C_FLAGS_INIT "-std=gnu11 ${F}" CACHE STRING "" FORCE)
+set(CMAKE_CXX_FLAGS_INIT "${F} -fno-rtti -fno-exceptions" CACHE STRING "" FORCE)
+set(CMAKE_C_FLAGS_RELEASE "-DNDEBUG" CACHE STRING "" FORCE)
+set(CMAKE_CXX_FLAGS_RELEASE "-DNDEBUG" CACHE STRING "" FORCE)
+set(__BIG_ENDIAN__ 0)

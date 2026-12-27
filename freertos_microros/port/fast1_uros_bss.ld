@@ -1,0 +1,17 @@
+*/tasks.o(.sbss.uxDeletedTasksWaitingCleanUp)                          /*     4 bytes  0.4% */
+*/swc1_spi.o(.sbss.s_byte_delay_cycles)                                /*     4 bytes  0.1% */
+*/tasks.o(.sbss.pxCurrentTCB)                                          /*     4 bytes  0.1% */
+*/tasks.o(.sbss.xTickCount)                                            /*     4 bytes  0.1% */
+*/port_swc1.o(.sbss.ulCompareLow)                                      /*     4 bytes  0.1% */
+*/mem.o(.sbss.ram)                                                     /*     4 bytes  0.1% */
+*/mem.o(.sbss.lfree)                                                   /*     4 bytes  0.1% */
+*/tasks.o(.sbss.uxSchedulerSuspended)                                  /*     4 bytes  0.0% */
+*/mem.o(.sbss.ram_end)                                                 /*     4 bytes  0.0% */
+*/net.o(.sbss.last.1)                                                  /*     4 bytes  0.0% */
+*/tasks.o(.sbss.xNextTaskUnblockTime)                                  /*     4 bytes  0.0% */
+*/tasks.o(.sbss.xYieldPendings)                                        /*     4 bytes  0.0% */
+*/tasks.o(.bss.pxReadyTasksLists)                                      /*   160 bytes  0.5% */
+*/ip.o(.bss.ip_data)                                                   /*    24 bytes  0.1% */
+*/net.o(.bss.xNetif)                                                   /*    48 bytes  0.1% */
+*/tasks.o(.bss.xDelayedTaskList1)                                      /*    20 bytes  0.0% */
+*/uros_main.o(.bss.xTcb)                                               /*    80 bytes  0.1% */

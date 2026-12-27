@@ -1,0 +1,7 @@
+# build results
+/build*/
+/uros/lib/
+__pycache__/
+*.pyc
+# fetched by tools/fetch_deps.sh
+/third_party/
